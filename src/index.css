@@ -540,3 +540,59 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =====================================================
+   Mobile Centering — Applied below 640px (sm breakpoint)
+   ===================================================== */
+@media (max-width: 639px) {
+  /* Hero section: center all text and buttons */
+  section .lg\:grid-cols-2 > div:first-child,
+  section .grid.lg\:grid-cols-2 > div:first-child {
+    text-align: center !important;
+  }
+
+  /* Hero buttons: center and make full-width */
+  section .flex.flex-col.sm\:flex-row.items-center,
+  section .flex.flex-col.sm\:flex-row.items-start {
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Hero subtitle: center */
+  section .max-w-xl.mb-10 {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+  }
+
+  /* Service cards & expertise cards: center icon + content */
+  .group .relative.z-10 {
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  /* Service card feature bullets: center */
+  .group .relative.z-10 ul li {
+    justify-content: center !important;
+  }
+
+  /* Footer sections: center headings and content */
+  footer .grid > div {
+    text-align: center !important;
+  }
+
+  /* Footer contact items: center icon+text rows */
+  footer ul li {
+    justify-content: center !important;
+  }
+
+  /* Footer brands: center pill badges */
+  footer .flex.flex-wrap {
+    justify-content: center !important;
+  }
+
+  /* Footer social icons row: center */
+  footer .flex.gap-4 {
+    justify-content: center !important;
+  }
+}
