@@ -32,7 +32,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Company Info */}
-          <div className="space-y-6">
+          <div className="space-y-6 flex flex-col items-center md:items-start">
             <Link to="/" className={`flex items-center gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
               <img 
                 src={zoonyLogo} 
@@ -40,7 +40,7 @@ const Footer = () => {
                 className="h-12 w-auto"
               />
             </Link>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            <p className="text-muted-foreground text-sm leading-relaxed text-center md:text-left">
               {t("footer.description")}
             </p>
             <div className="flex gap-4">
@@ -57,7 +57,7 @@ const Footer = () => {
           </div>
 
           {/* Quick Links */}
-          <div>
+          <div className="text-center md:text-left">
             <h4 className="text-foreground font-semibold mb-6">{t("footer.quickLinks")}</h4>
             <ul className="space-y-3">
               {quickLinks.map((link) => (
@@ -74,7 +74,7 @@ const Footer = () => {
           </div>
 
           {/* Services */}
-          <div>
+          <div className="text-center md:text-left">
             <h4 className="text-foreground font-semibold mb-6">{t("footer.ourServices")}</h4>
             <ul className="space-y-3">
               {services.map((service) => (
@@ -86,22 +86,22 @@ const Footer = () => {
           </div>
 
           {/* Contact Info */}
-          <div>
+          <div className="text-center md:text-left">
             <h4 className="text-foreground font-semibold mb-6">{t("footer.contactUs")}</h4>
             <ul className="space-y-4">
-              <li className={`flex items-start gap-3 ${isRTL ? "flex-row-reverse text-right" : ""}`}>
+              <li className={`flex items-start gap-3 justify-center md:justify-start ${isRTL ? "flex-row-reverse text-right" : ""}`}>
                 <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <span className="text-muted-foreground text-sm">
                   {t("footer.location")}
                 </span>
               </li>
-              <li className={`flex items-center gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+              <li className={`flex items-center gap-3 justify-center md:justify-start ${isRTL ? "flex-row-reverse" : ""}`}>
                 <Phone className="w-5 h-5 text-primary shrink-0" />
                 <a href="tel:+902125551234" className="text-muted-foreground hover:text-primary transition-colors text-sm">
                   +90 212 555 1234
                 </a>
               </li>
-              <li className={`flex items-center gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
+              <li className={`flex items-center gap-3 justify-center md:justify-start ${isRTL ? "flex-row-reverse" : ""}`}>
                 <Mail className="w-5 h-5 text-primary shrink-0" />
                 <a href="mailto:info@zoony.com.tr" className="text-muted-foreground hover:text-primary transition-colors text-sm">
                   info@zoony.com.tr
@@ -112,7 +112,7 @@ const Footer = () => {
             {/* Brands */}
             <div className="mt-8">
               <h5 className="text-foreground font-medium mb-3 text-sm">{t("footer.ourBrands")}</h5>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 justify-center md:justify-start">
                 {brands.map((brand) => (
                   <span
                     key={brand}

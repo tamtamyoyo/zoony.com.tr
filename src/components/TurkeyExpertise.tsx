@@ -42,7 +42,7 @@ const TurkeyExpertise = () => {
                   className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
                 />
                 
-                <div className="relative z-10">
+                <div className="relative z-10 flex flex-col items-center sm:items-start text-center sm:text-left">
                   <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
                     <Icon className="w-8 h-8 text-primary" />
                   </div>

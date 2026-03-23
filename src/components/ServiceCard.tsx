@@ -25,7 +25,7 @@ const ServiceCard = ({
   return (
     <Card3D intensity={12}>
       <div
-        className={`group relative bg-card rounded-xl p-8 border border-border hover:border-primary/50 transition-all duration-500 h-full ${isRTL ? "text-right" : ""}`}
+        className={`group relative bg-card rounded-xl p-8 border border-border hover:border-primary/50 transition-all duration-500 h-full flex flex-col`}
         style={{ animationDelay: `${delay}ms` }}
       >
         {/* Animated gradient border on hover */}
@@ -34,9 +34,9 @@ const ServiceCard = ({
         {/* Glow effect on hover */}
         <div className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl bg-primary/10 -z-10" />
         
-        <div className="relative z-10">
+        <div className={`relative z-10 flex flex-col h-full ${isRTL ? "items-end text-right" : "items-center sm:items-start text-center sm:text-left"}`}>
           {/* Icon with animation */}
-          <div className={`w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300 ${isRTL ? "mr-0 ml-auto" : ""}`}>
+          <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
             <Icon className="w-7 h-7 text-primary transition-transform duration-300 group-hover:rotate-12" />
           </div>
 
@@ -48,14 +48,14 @@ const ServiceCard = ({
 
           {/* Features with staggered animation */}
           {features.length > 0 && (
-            <ul className="space-y-2 mb-6">
+            <ul className="space-y-2 mb-6 w-full">
               {features.map((feature, index) => (
                 <li
                   key={index}
-                  className={`flex items-center gap-2 text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors ${isRTL ? "flex-row-reverse" : ""}`}
+                  className={`flex items-center gap-2 text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors ${isRTL ? "flex-row-reverse" : "justify-center sm:justify-start"}`}
                   style={{ transitionDelay: `${index * 50}ms` }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-125 transition-transform" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-125 transition-transform shrink-0" />
                   {feature}
                 </li>
               ))}
@@ -65,7 +65,7 @@ const ServiceCard = ({
           {/* Link with animated arrow */}
           <Link
             to={link}
-            className={`inline-flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-3 transition-all duration-300 link-underline ${isRTL ? "flex-row-reverse" : ""}`}
+            className={`inline-flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-3 transition-all duration-300 link-underline mt-auto ${isRTL ? "flex-row-reverse" : ""}`}
           >
             {t("services.learnMore")}
             <span className={`transform group-hover:translate-x-1 transition-transform ${isRTL ? "rotate-180 group-hover:-translate-x-1" : ""}`}>→</span>

@@ -170,7 +170,7 @@ const Index = () => {
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Content */}
-            <div className={`${isRTL ? "text-right" : "text-left"}`}>
+            <div className={`${isRTL ? "text-right" : "text-center lg:text-left"}`}>
               {/* Badge with animation */}
               <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8 animate-fade-in glassmorphism ${isRTL ? "flex-row-reverse" : ""}`}>
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -197,19 +197,19 @@ const Index = () => {
               </h1>
 
               {/* Subheadline */}
-              <p className="text-lg md:text-xl text-muted-foreground max-w-xl mb-10 animate-slide-up" style={{ animationDelay: "0.8s" }}>
+              <p className="text-lg md:text-xl text-muted-foreground max-w-xl mb-10 animate-slide-up mx-auto lg:mx-0" style={{ animationDelay: "0.8s" }}>
                 {t("hero.subtitle")}
               </p>
 
               {/* CTAs with magnetic effect */}
-              <div className={`flex flex-col sm:flex-row items-start gap-4 animate-slide-up ${isRTL ? "sm:flex-row-reverse" : ""}`} style={{ animationDelay: "1s" }}>
-                <Button asChild size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-semibold glow hover-glow transition-all duration-300">
+              <div className={`flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 animate-slide-up ${isRTL ? "sm:flex-row-reverse" : ""}`} style={{ animationDelay: "1s" }}>
+                <Button asChild size="lg" className="h-14 px-8 bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-semibold glow hover-glow transition-all duration-300 w-full sm:w-auto">
                   <Link to="/contact" className={`flex items-center gap-2 ${isRTL ? "flex-row-reverse" : ""}`}>
                     {t("hero.getStarted")}
                     <ArrowRight className={`w-5 h-5 transition-transform group-hover:translate-x-1 ${isRTL ? "rotate-180" : ""}`} />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="h-14 px-8 border-border hover:bg-secondary hover:border-primary/50 text-lg transition-all duration-300">
+                <Button asChild variant="outline" size="lg" className="h-14 px-8 border-border hover:bg-secondary hover:border-primary/50 text-lg transition-all duration-300 w-full sm:w-auto">
                   <Link to="/services">{t("hero.exploreServices")}</Link>
                 </Button>
               </div>
