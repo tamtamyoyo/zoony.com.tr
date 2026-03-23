@@ -146,7 +146,7 @@ const Header = () => {
                         to="/services"
                         className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-primary hover:underline"
                       >
-                        View All Services
+                        {t("nav.viewAllServices")}
                         <ChevronDown className="w-4 h-4 rotate-[-90deg]" />
                       </Link>
                     </div>
@@ -295,7 +295,7 @@ const Header = () => {
               onClick={() => setIsMobileMenuOpen(false)}
               className={`text-sm text-primary py-2 px-4 hover:underline block ${isRTL ? "text-right" : "text-left"}`}
             >
-              {isRTL ? "← عرض جميع الخدمات" : "View All Services →"}
+              {isRTL ? "← " + t("nav.viewAllServices") : t("nav.viewAllServices") + " →"}
             </Link>
           </div>
 

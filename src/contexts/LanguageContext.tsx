@@ -5,7 +5,7 @@ type Language = "en" | "ar" | "tr";
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, variables?: Record<string, string | number>) => string;
   isRTL: boolean;
 }
 
@@ -41,7 +41,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     setLanguageState(lang);
   };
 
-  const t = (key: string): string => {
+  const t = (key: string, variables?: Record<string, string | number>): string => {
     const keys = key.split(".");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let value: any = translations[language];
@@ -54,7 +54,16 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
       }
     }
 
-    return typeof value === "string" ? value : key;
+    if (typeof value !== "string") return key;
+
+    let translated = value;
+    if (variables) {
+      Object.entries(variables).forEach(([k, v]) => {
+        translated = translated.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+      });
+    }
+
+    return translated;
   };
 
   return (
@@ -78,6 +87,7 @@ const translations: Record<Language, Record<string, any>> = {
       portal: "Client Portal",
       trackOrder: "Track Order",
       getQuote: "Get a Quote",
+      viewAllServices: "View All Services",
     },
     hero: {
       badge: "Your Gateway to Turkish Trade Excellence",
@@ -297,6 +307,7 @@ const translations: Record<Language, Record<string, any>> = {
       },
     },
     footer: {
+      location: "Istanbul, Turkey",
       description: "Your trusted partner in Turkish sourcing and global logistics. We bridge continents with reliable shipping, sourcing, and customs solutions.",
       quickLinks: "Quick Links",
       ourServices: "Our Services",
@@ -600,6 +611,7 @@ const translations: Record<Language, Record<string, any>> = {
       portal: "بوابة العملاء",
       trackOrder: "تتبع الطلب",
       getQuote: "احصل على عرض سعر",
+      viewAllServices: "عرض جميع الخدمات",
     },
     hero: {
       badge: "بوابتك إلى التميز التجاري التركي",
@@ -746,6 +758,7 @@ const translations: Record<Language, Record<string, any>> = {
       },
     },
     footer: {
+      location: "إسطنبول، تركيا",
       description: "شريكك الموثوق في التوريد التركي والخدمات اللوجستية العالمية. نربط القارات بحلول شحن وتوريد وجمارك موثوقة.",
       quickLinks: "روابط سريعة",
       ourServices: "خدماتنا",
@@ -1049,6 +1062,7 @@ const translations: Record<Language, Record<string, any>> = {
       portal: "Müşteri Portalı",
       trackOrder: "Sipariş Takibi",
       getQuote: "Teklif Al",
+      viewAllServices: "Tüm Hizmetleri Görüntüle",
     },
     hero: {
       badge: "Türk Ticaret Mükemmelliğine Açılan Kapınız",
@@ -1268,6 +1282,7 @@ const translations: Record<Language, Record<string, any>> = {
       },
     },
     footer: {
+      location: "İstanbul, Türkiye",
       description: "Türk tedarik ve küresel lojistikte güvenilir ortağınız. Güvenilir nakliye, tedarik ve gümrük çözümleriyle kıtaları birleştiriyoruz.",
       quickLinks: "Hızlı Bağlantılar",
       ourServices: "Hizmetlerimiz",

@@ -264,17 +264,17 @@ const ClientPortal = () => {
               <TabsTrigger value="orders" className="gap-1.5 sm:gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs sm:text-sm flex-1 sm:flex-none">
                 <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden xs:inline">{t("portal.tabs.orders")}</span>
-                <span className="xs:hidden">Orders</span>
+                <span className="xs:hidden">{t("portal.tabs.orders")}</span>
               </TabsTrigger>
               <TabsTrigger value="shipments" className="gap-1.5 sm:gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs sm:text-sm flex-1 sm:flex-none">
                 <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden xs:inline">{t("portal.tabs.shipments")}</span>
-                <span className="xs:hidden">Shipping</span>
+                <span className="xs:hidden">{t("portal.tabs.shipments")}</span>
               </TabsTrigger>
               <TabsTrigger value="account" className="gap-1.5 sm:gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs sm:text-sm flex-1 sm:flex-none">
                 <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span className="hidden xs:inline">{t("portal.tabs.account")}</span>
-                <span className="xs:hidden">Account</span>
+                <span className="xs:hidden">{t("portal.tabs.account")}</span>
               </TabsTrigger>
             </TabsList>
 
