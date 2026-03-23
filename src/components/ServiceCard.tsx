@@ -67,7 +67,7 @@ const ServiceCard = ({
             to={link}
             className={`inline-flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-3 transition-all duration-300 link-underline ${isRTL ? "flex-row-reverse" : ""}`}
           >
-            {t("services.learnMore") || "Learn More"}
+            {t("services.learnMore")}
             <span className={`transform group-hover:translate-x-1 transition-transform ${isRTL ? "rotate-180 group-hover:-translate-x-1" : ""}`}>→</span>
           </Link>
         </div>

@@ -149,6 +149,7 @@ const translations: Record<Language, Record<string, any>> = {
       sectionLabel: "What We Offer",
       sectionTitle: "Comprehensive Logistics Solutions",
       sectionSubtitle: "From sourcing to delivery, we handle every step of your supply chain with expertise and precision.",
+      learnMore: "Learn More",
       productSourcing: {
         title: "Product Sourcing",
         description: "Access premium products from trusted Turkish manufacturers with our expert sourcing network.",
@@ -673,6 +674,7 @@ const translations: Record<Language, Record<string, any>> = {
       sectionLabel: "ما نقدمه",
       sectionTitle: "حلول لوجستية شاملة",
       sectionSubtitle: "من التوريد إلى التوصيل، نتعامل مع كل خطوة في سلسلة التوريد بخبرة ودقة.",
+      learnMore: "اعرف المزيد",
       productSourcing: {
         title: "توريد المنتجات",
         description: "الوصول إلى منتجات متميزة من المصنعين الأتراك الموثوقين عبر شبكة التوريد المتخصصة لدينا.",
@@ -1124,6 +1126,7 @@ const translations: Record<Language, Record<string, any>> = {
       sectionLabel: "Sunduklarımız",
       sectionTitle: "Kapsamlı Lojistik Çözümler",
       sectionSubtitle: "Tedariğinden teslimata kadar tedarik zincirinizin her adımını uzmanlık ve hassasiyetle yönetiyoruz.",
+      learnMore: "Daha Fazla Bilgi",
       productSourcing: {
         title: "Ürün Tedariki",
         description: "Uzman tedarik ağımız aracılığıyla güvenilir Türk üreticilerinden premium ürünlere erişin.",
