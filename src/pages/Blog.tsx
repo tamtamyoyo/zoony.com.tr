@@ -1,279 +1,185 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, ArrowRight, Search, Tag } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Calendar, User, ArrowRight, BookOpen } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import ScrollReveal from "@/components/ScrollReveal";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 
 interface BlogPost {
   id: string;
-  title: string;
-  titleAr: string;
-  excerpt: string;
-  excerptAr: string;
-  category: string;
-  categoryAr: string;
-  image: string;
-  date: string;
-  readTime: string;
-  author: string;
+  slug: string;
+  title_en: string;
+  title_ar: string;
+  excerpt_en: string;
+  excerpt_ar: string;
+  cover_image: string | null;
+  published_at: string;
+  tags: string[];
 }
 
-const blogPosts: BlogPost[] = [
+const FALLBACK_BLOGS: BlogPost[] = [
   {
     id: "1",
-    title: "Top 10 Turkish Products in High Demand Globally",
-    titleAr: "أفضل 10 منتجات تركية مطلوبة عالمياً",
-    excerpt: "Discover the most sought-after Turkish products in international markets, from premium textiles to world-renowned marble and beyond.",
-    excerptAr: "اكتشف أكثر المنتجات التركية طلباً في الأسواق الدولية، من المنسوجات الفاخرة إلى الرخام العالمي وأكثر.",
-    category: "Turkish Trade",
-    categoryAr: "التجارة التركية",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800",
-    date: "2024-01-15",
-    readTime: "5 min",
-    author: "Ahmed Hassan"
+    slug: "turkey-sourcing-guide",
+    title_en: "The Ultimate Guide to Sourcing from Turkey in 2026",
+    title_ar: "الدليل الشامل للاستيراد من تركيا في 2026",
+    excerpt_en: "Discover why Turkey is becoming the global hub for textile and machinery manufacturing, and how to navigate supplier verifications.",
+    excerpt_ar: "اكتشف لماذا أصبحت تركيا المركز العالمي لتصنيع المنسوجات والآلات وكيفية التحقق من الموردين.",
+    cover_image: "https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=800&q=80",
+    published_at: new Date().toISOString(),
+    tags: ["Sourcing", "Guides"]
   },
   {
     id: "2",
-    title: "How to Verify Turkish Suppliers: A Complete Guide",
-    titleAr: "كيفية التحقق من الموردين الأتراك: دليل شامل",
-    excerpt: "Learn the essential steps to verify and evaluate Turkish suppliers before placing your first order. Avoid scams and find reliable partners.",
-    excerptAr: "تعلم الخطوات الأساسية للتحقق وتقييم الموردين الأتراك قبل إجراء طلبك الأول. تجنب الاحتيال واعثر على شركاء موثوقين.",
-    category: "Sourcing Tips",
-    categoryAr: "نصائح التوريد",
-    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800",
-    date: "2024-01-10",
-    readTime: "8 min",
-    author: "Sarah Ahmed"
-  },
-  {
-    id: "3",
-    title: "Understanding Incoterms: FOB vs CIF Explained",
-    titleAr: "فهم شروط التجارة الدولية: شرح FOB مقابل CIF",
-    excerpt: "A comprehensive breakdown of international shipping terms and how they affect your bottom line when importing from Turkey.",
-    excerptAr: "تحليل شامل لمصطلحات الشحن الدولي وكيف تؤثر على أرباحك عند الاستيراد من تركيا.",
-    category: "Logistics",
-    categoryAr: "الخدمات اللوجستية",
-    image: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?w=800",
-    date: "2024-01-05",
-    readTime: "6 min",
-    author: "Omar Khalil"
-  },
-  {
-    id: "4",
-    title: "Turkish Textile Industry: 2024 Market Overview",
-    titleAr: "صناعة المنسوجات التركية: نظرة عامة على سوق 2024",
-    excerpt: "Explore the current state of Turkey's textile industry, emerging trends, and opportunities for international buyers.",
-    excerptAr: "استكشف الوضع الحالي لصناعة المنسوجات في تركيا والاتجاهات الناشئة والفرص للمشترين الدوليين.",
-    category: "Turkish Trade",
-    categoryAr: "التجارة التركية",
-    image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=800",
-    date: "2023-12-28",
-    readTime: "7 min",
-    author: "Fatima Ali"
-  },
-  {
-    id: "5",
-    title: "Customs Documentation: Essential Papers for Turkish Imports",
-    titleAr: "وثائق الجمارك: الأوراق الأساسية للاستيراد من تركيا",
-    excerpt: "Complete checklist of required documentation for smooth customs clearance when importing goods from Turkey.",
-    excerptAr: "قائمة كاملة بالوثائق المطلوبة للتخليص الجمركي السلس عند استيراد البضائع من تركيا.",
-    category: "Logistics",
-    categoryAr: "الخدمات اللوجستية",
-    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800",
-    date: "2023-12-20",
-    readTime: "5 min",
-    author: "Hassan Mahmoud"
-  },
-  {
-    id: "6",
-    title: "Negotiating with Turkish Manufacturers: Cultural Tips",
-    titleAr: "التفاوض مع المصنعين الأتراك: نصائح ثقافية",
-    excerpt: "Master the art of negotiation with Turkish business partners by understanding cultural nuances and best practices.",
-    excerptAr: "أتقن فن التفاوض مع الشركاء التجاريين الأتراك من خلال فهم الفروق الثقافية وأفضل الممارسات.",
-    category: "Sourcing Tips",
-    categoryAr: "نصائح التوريد",
-    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
-    date: "2023-12-15",
-    readTime: "6 min",
-    author: "Layla Ibrahim"
+    slug: "shipping-rates-update",
+    title_en: "Container Shipping Rates Update: Turkey to Middle East",
+    title_ar: "تحديث أسعار شحن الحاويات: تركيا إلى الشرق الأوسط",
+    excerpt_en: "An analysis of the current freight market, sea vs. land routes from Istanbul to Dubai and Riyadh.",
+    excerpt_ar: "تحليل لسوق الشحن الحالي، الطرق البحرية مقابل البرية من اسطنبول إلى دبي والرياض.",
+    cover_image: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1e0?w=800&q=80",
+    published_at: new Date(Date.now() - 86400000).toISOString(),
+    tags: ["Logistics", "Market Update"]
   }
 ];
 
-const categories = [
-  { en: "All", ar: "الكل" },
-  { en: "Turkish Trade", ar: "التجارة التركية" },
-  { en: "Sourcing Tips", ar: "نصائح التوريد" },
-  { en: "Logistics", ar: "الخدمات اللوجستية" }
-];
-
 const Blog = () => {
-  const { t, isRTL, language } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const { isRTL, language } = useLanguage();
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredPosts = blogPosts.filter(post => {
-    const title = language === "ar" ? post.titleAr : post.title;
-    const category = language === "ar" ? post.categoryAr : post.category;
-    const matchesSearch = title.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || 
-      (language === "ar" ? post.categoryAr === selectedCategory : post.category === selectedCategory);
-    return matchesSearch && matchesCategory;
-  });
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('blog_posts')
+          .select('id, slug, title_en, title_ar, excerpt_en, excerpt_ar, cover_image, published_at, tags')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false });
+
+        if (error) throw error;
+        
+        if (data && data.length > 0) {
+          setPosts(data);
+        } else {
+          setPosts(FALLBACK_BLOGS);
+        }
+      } catch (err) {
+        console.warn("Database error, using mock blog data", err);
+        setPosts(FALLBACK_BLOGS);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPosts();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("blog.pageTitle")} | Zoony Group</title>
+        <meta name="description" content={t("blog.heroSubtitle")} />
+      </Helmet>
+      
       <Header />
+      <WhatsAppButton />
 
-      {/* Hero Section */}
-      <section className="pt-24 sm:pt-32 pb-12 sm:pb-16 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15),transparent_50%)]" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center max-w-3xl mx-auto">
-            <Badge className="mb-4 sm:mb-6 bg-primary/10 text-primary border-primary/20">
-              {t("blog.badge")}
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 sm:mb-6">
-              {t("blog.title")}
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8 px-4">
-              {t("blog.subtitle")}
-            </p>
-
-            {/* Search */}
-            <div className="max-w-md mx-auto relative px-4 sm:px-0">
-              <Search className={`absolute ${isRTL ? "right-7 sm:right-3" : "left-7 sm:left-3"} top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground`} />
-              <Input
-                type="text"
-                placeholder={t("blog.searchPlaceholder")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`${isRTL ? "pr-10" : "pl-10"} bg-secondary border-border`}
-                dir={isRTL ? "rtl" : "ltr"}
-              />
-            </div>
-          </div>
+      <section className="pt-32 sm:pt-40 pb-16 relative overflow-hidden bg-gradient-to-b from-secondary to-background">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15),transparent_60%)]" />
+        <div className="container mx-auto px-4 relative z-10 text-center max-w-4xl">
+          <Badge className="mb-6 bg-primary/10 text-primary border-primary/20 backdrop-blur-md">
+            {t("blog.badge")}
+          </Badge>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-foreground mb-6 leading-tight">
+            {t("blog.heroTitle")} <span className="text-primary">{t("blog.heroTitleHighlight")}</span>
+          </h1>
+          <p className="text-lg sm:text-xl text-muted-foreground">
+            {t("blog.heroSubtitle")}
+          </p>
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="py-6 sm:py-8 border-y border-border bg-secondary/50">
+      <section className="py-16 pb-24">
         <div className="container mx-auto px-4">
-          <div className={`flex flex-wrap justify-center gap-2 sm:gap-3 ${isRTL ? "flex-row-reverse" : ""}`}>
-            {categories.map((cat) => (
-              <Button
-                key={cat.en}
-                variant={selectedCategory === (language === "ar" ? cat.ar : cat.en) ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(language === "ar" ? cat.ar : cat.en)}
-                className={`text-xs sm:text-sm ${selectedCategory === (language === "ar" ? cat.ar : cat.en) 
-                  ? "bg-primary text-primary-foreground" 
-                  : "border-border text-muted-foreground hover:text-foreground"}`}
-              >
-                <Tag className={`w-3 h-3 sm:w-4 sm:h-4 ${isRTL ? "ml-1 sm:ml-2" : "mr-1 sm:mr-2"}`} />
-                {language === "ar" ? cat.ar : cat.en}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Blog Posts Grid */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredPosts.map((post) => (
-              <article
-                key={post.id}
-                className="group bg-card border border-border rounded-xl overflow-hidden hover-lift"
-              >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={post.image}
-                    alt={language === "ar" ? post.titleAr : post.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-4 sm:p-6">
-                  <Badge variant="secondary" className="mb-2 sm:mb-3 text-xs">
-                    {language === "ar" ? post.categoryAr : post.category}
-                  </Badge>
-                  <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2 sm:mb-3 line-clamp-2 group-hover:text-primary transition-colors">
-                    {language === "ar" ? post.titleAr : post.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-3">
-                    {language === "ar" ? post.excerptAr : post.excerpt}
-                  </p>
-                  <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-sm text-muted-foreground ${isRTL ? "sm:flex-row-reverse" : ""}`}>
-                    <div className={`flex items-center gap-3 sm:gap-4 text-xs sm:text-sm ${isRTL ? "flex-row-reverse" : ""}`}>
-                      <span className={`flex items-center gap-1 ${isRTL ? "flex-row-reverse" : ""}`}>
-                        <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-                        {new Date(post.date).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", { 
-                          year: 'numeric', 
-                          month: 'short', 
-                          day: 'numeric' 
-                        })}
-                      </span>
-                      <span className={`flex items-center gap-1 ${isRTL ? "flex-row-reverse" : ""}`}>
-                        <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-                        {post.readTime}
-                      </span>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {loading ? (
+              [1, 2, 3].map(n => (
+                <div key={n} className="h-[450px] rounded-[2.5rem] bg-secondary animate-pulse border border-border" />
+              ))
+            ) : posts.length === 0 ? (
+              <div className="col-span-full py-20 text-center text-muted-foreground">
+                <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <p>{isRTL ? "لم يتم نشر أي مقالات بعد." : language === 'tr' ? "Henüz makale yayınlanmadı." : "No articles published yet."}</p>
+              </div>
+            ) : (
+              posts.map((post, idx) => {
+                const title = language === 'ar' ? post.title_ar || post.title_en : post.title_en;
+                const excerpt = language === 'ar' ? post.excerpt_ar || post.excerpt_en : post.excerpt_en;
+                
+                return (
+                  <ScrollReveal key={post.id} direction="up" delay={idx * 100}>
+                    <div className="group bg-card/50 backdrop-blur-md border border-border rounded-[2.5rem] overflow-hidden hover:border-primary/50 transition-all hover:shadow-2xl hover:-translate-y-2 flex flex-col h-full">
+                      <div className="relative aspect-video overflow-hidden bg-secondary">
+                        {post.cover_image ? (
+                          <img 
+                            src={post.cover_image} 
+                            alt={title} 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center w-full h-full opacity-20">
+                            <BookOpen className="w-12 h-12" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                        <div className="absolute bottom-4 left-4 flex gap-2">
+                          {(post.tags || []).slice(0, 2).map((tag, i) => (
+                            <span key={i} className="px-2 py-1 bg-black/50 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest rounded-full">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="p-8 flex-1 flex flex-col">
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4 font-medium uppercase tracking-widest">
+                          <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {new Date(post.published_at).toLocaleDateString()}</span>
+                          <span className="flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> {t("blog.author")}</span>
+                        </div>
+                        
+                        <h3 className="text-2xl font-bold text-foreground mb-3 leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                          {title}
+                        </h3>
+                        
+                        <p className="text-muted-foreground text-sm flex-1 leading-relaxed line-clamp-3 mb-6">
+                          {excerpt}
+                        </p>
+                        
+                        <div className="pt-6 border-t border-white/5">
+                          <Link 
+                            to={`/blog/${post.slug}`} 
+                            className="inline-flex items-center text-sm font-bold text-foreground hover:text-primary transition-colors uppercase tracking-widest"
+                          >
+                            {t("blog.readArticle")} <ArrowRight className={`w-4 h-4 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'}`} />
+                          </Link>
+                        </div>
+                      </div>
                     </div>
-                    <Link to={`/blog/${post.id}`}>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="text-primary hover:text-primary/80 p-0 text-sm"
-                      >
-                        {t("blog.readMore")}
-                        <ArrowRight className={`w-4 h-4 ${isRTL ? "mr-1 rotate-180" : "ml-1"}`} />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {filteredPosts.length === 0 && (
-            <div className="text-center py-16">
-              <p className="text-muted-foreground text-lg">{t("blog.noResults")}</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Newsletter Section */}
-      <section className="py-16 bg-secondary">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              {t("blog.newsletter.title")}
-            </h2>
-            <p className="text-muted-foreground mb-8">
-              {t("blog.newsletter.subtitle")}
-            </p>
-            <div className={`flex gap-3 max-w-md mx-auto ${isRTL ? "flex-row-reverse" : ""}`}>
-              <Input
-                type="email"
-                placeholder={t("blog.newsletter.placeholder")}
-                className="bg-background border-border"
-                dir={isRTL ? "rtl" : "ltr"}
-              />
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0">
-                {t("blog.newsletter.button")}
-              </Button>
-            </div>
+                  </ScrollReveal>
+                );
+              })
+            )}
           </div>
         </div>
       </section>
 
       <Footer />
-      <WhatsAppButton />
     </div>
   );
 };

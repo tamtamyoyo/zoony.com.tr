@@ -24,10 +24,13 @@ import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/lib/supabase";
 
 const TurkeySourcing = () => {
   const { t, isRTL } = useLanguage();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -43,37 +46,37 @@ const TurkeySourcing = () => {
       icon: ShirtIcon, 
       key: "textiles", 
       color: "from-blue-500 to-cyan-500",
-      products: ["Cotton Fabrics", "Ready-to-Wear", "Home Textiles", "Industrial Textiles"]
+      products: t("expertise.categories.textiles.products") as unknown as string[]
     },
     { 
       icon: Building2, 
       key: "marble", 
       color: "from-amber-500 to-orange-500",
-      products: ["Travertine", "Marble Slabs", "Onyx", "Limestone"]
+      products: t("expertise.categories.marble.products") as unknown as string[]
     },
     { 
       icon: Sofa, 
       key: "furniture", 
       color: "from-green-500 to-emerald-500",
-      products: ["Home Furniture", "Office Furniture", "Hotel Furniture", "Outdoor Furniture"]
+      products: t("expertise.categories.furniture.products") as unknown as string[]
     },
     { 
       icon: Factory, 
       key: "machinery", 
       color: "from-purple-500 to-violet-500",
-      products: ["Food Processing", "Textile Machinery", "Packaging", "Construction Equipment"]
+      products: t("expertise.categories.machinery.products") as unknown as string[]
     },
     { 
       icon: Apple, 
       key: "food", 
       color: "from-red-500 to-rose-500",
-      products: ["Dried Fruits", "Nuts", "Olive Oil", "Dairy Products"]
+      products: t("expertise.categories.food.products") as unknown as string[]
     },
     { 
       icon: Car, 
       key: "automotive", 
       color: "from-gray-500 to-slate-500",
-      products: ["OEM Parts", "Aftermarket", "Accessories", "Commercial Vehicle Parts"]
+      products: t("expertise.categories.automotive.products") as unknown as string[]
     },
   ];
 
@@ -84,21 +87,48 @@ const TurkeySourcing = () => {
     { value: "99%", label: t("sourcing.stats.satisfaction") },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: t("sourcing.form.success"),
-      description: t("sourcing.form.successDesc"),
-    });
-    setFormData({
-      name: "",
-      email: "",
-      company: "",
-      phone: "",
-      productCategory: "",
-      quantity: "",
-      message: "",
-    });
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await supabase.from("contact_messages").insert([
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          message: `[Sourcing Request] Category: ${formData.productCategory}, Quantity: ${formData.quantity}\n\n${formData.message}`,
+        },
+      ]);
+
+      if (error) throw error;
+
+      toast({
+        title: t("sourcing.form.success"),
+        description: t("sourcing.form.successDesc"),
+      });
+      setFormData({
+        name: "",
+        email: "",
+        company: "",
+        phone: "",
+        productCategory: "",
+        quantity: "",
+        message: "",
+      });
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast({
+        title: isRTL ? "خطأ" : "Error",
+        description: isRTL 
+          ? "فشل إرسال طلبك. يرجى المحاولة مرة أخرى لاحقاً." 
+          : "Failed to send your request. Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -110,6 +140,10 @@ const TurkeySourcing = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("turkeySourcing.heroTitle")} | Zoony Group</title>
+        <meta name="description" content={t("turkeySourcing.heroSubtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

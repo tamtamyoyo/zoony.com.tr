@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { 
   Package, 
@@ -26,6 +26,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 
 interface Order {
   id: string;
@@ -67,6 +68,84 @@ const ClientPortal = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [activeTab, setActiveTab] = useState("orders");
+  const [orders, setOrders] = useState<Order[]>(demoOrders);
+  const [shipments, setShipments] = useState<Shipment[]>(demoShipments);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [usingDemoData, setUsingDemoData] = useState(true);
+
+  useEffect(() => {
+    if (!isLoggedIn || !email) return;
+
+    const fetchData = async () => {
+      setIsLoadingData(true);
+      try {
+        const { data: dbOrders, error: ordersError } = await supabase
+          .from('orders')
+          .select('*')
+          .eq('user_email', email);
+
+        if (ordersError) throw ordersError;
+
+        if (dbOrders && dbOrders.length > 0) {
+          const mappedOrders: Order[] = dbOrders.map(o => ({
+            id: o.id,
+            product: o.product,
+            quantity: o.quantity,
+            status: o.status as Order["status"],
+            date: o.date,
+            total: o.total,
+            trackingId: o.tracking_id
+          }));
+
+          setOrders(mappedOrders);
+
+          const orderIds = mappedOrders.map(o => o.id);
+          const { data: dbShipments, error: shipmentsError } = await supabase
+            .from('shipments')
+            .select('*')
+            .in('order_id', orderIds);
+
+          if (shipmentsError) {
+            console.error("Error fetching shipments from database:", shipmentsError);
+            setShipments([]);
+          } else if (dbShipments) {
+            const mappedShipments: Shipment[] = dbShipments.map(s => ({
+              id: s.id,
+              orderId: s.order_id,
+              origin: s.origin,
+              destination: s.destination,
+              status: s.status as Shipment["status"],
+              estimatedDelivery: s.estimated_delivery,
+              currentLocation: s.current_location,
+              carrier: s.carrier
+            }));
+            setShipments(mappedShipments);
+          }
+          setUsingDemoData(false);
+        } else {
+          // If the login email is demo@zoony.com, fallback to demo data to show something useful
+          if (email.toLowerCase().trim() === "demo@zoony.com") {
+            setOrders(demoOrders);
+            setShipments(demoShipments);
+            setUsingDemoData(true);
+          } else {
+            setOrders([]);
+            setShipments([]);
+            setUsingDemoData(false);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not query live database for orders, falling back to demo data.", err);
+        setOrders(demoOrders);
+        setShipments(demoShipments);
+        setUsingDemoData(true);
+      } finally {
+        setIsLoadingData(false);
+      }
+    };
+
+    fetchData();
+  }, [isLoggedIn, email]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,6 +274,12 @@ const ClientPortal = () => {
             <div>
               <h1 className="text-3xl font-bold text-foreground mb-2">{t("portal.welcome")}</h1>
               <p className="text-muted-foreground">{t("portal.welcomeDesc")}</p>
+              <div className={`flex items-center gap-2 mt-2 ${isRTL ? "justify-start flex-row-reverse" : ""}`}>
+                <span className={`w-2.5 h-2.5 rounded-full ${usingDemoData ? "bg-amber-500" : "bg-emerald-500 animate-pulse"}`} />
+                <span className="text-xs text-muted-foreground font-medium">
+                  {usingDemoData ? t("portal.mode.demo") : t("portal.mode.live")}
+                </span>
+              </div>
             </div>
             <Button variant="outline" onClick={handleLogout} className="gap-2 border-border text-muted-foreground hover:text-foreground">
               <LogOut className="w-4 h-4" />
@@ -211,7 +296,7 @@ const ClientPortal = () => {
                     <Package className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
                   </div>
                   <div className={isRTL ? "text-right" : ""}>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">4</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{orders.length}</p>
                     <p className="text-xs sm:text-sm text-muted-foreground">{t("portal.stats.totalOrders")}</p>
                   </div>
                 </div>
@@ -224,7 +309,7 @@ const ClientPortal = () => {
                     <Truck className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400" />
                   </div>
                   <div className={isRTL ? "text-right" : ""}>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">2</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{orders.filter(o => o.status === 'shipped').length + shipments.filter(s => s.status === 'in_transit').length}</p>
                     <p className="text-xs sm:text-sm text-muted-foreground">{t("portal.stats.inTransit")}</p>
                   </div>
                 </div>
@@ -237,7 +322,7 @@ const ClientPortal = () => {
                     <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-green-400" />
                   </div>
                   <div className={isRTL ? "text-right" : ""}>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">1</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{orders.filter(o => o.status === 'delivered').length}</p>
                     <p className="text-xs sm:text-sm text-muted-foreground">{t("portal.stats.delivered")}</p>
                   </div>
                 </div>
@@ -250,7 +335,7 @@ const ClientPortal = () => {
                     <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-400" />
                   </div>
                   <div className={isRTL ? "text-right" : ""}>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">1</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{orders.filter(o => o.status === 'processing').length}</p>
                     <p className="text-xs sm:text-sm text-muted-foreground">{t("portal.stats.processing")}</p>
                   </div>
                 </div>
@@ -287,7 +372,7 @@ const ClientPortal = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {demoOrders.map((order) => (
+                    {orders.map((order) => (
                       <div key={order.id} className="p-4 bg-secondary rounded-lg border border-border">
                         <div className={`flex flex-col md:flex-row justify-between gap-4 ${isRTL ? "md:flex-row-reverse" : ""}`}>
                           <div className={`space-y-2 ${isRTL ? "text-right" : ""}`}>
@@ -335,7 +420,7 @@ const ClientPortal = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
-                    {demoShipments.map((shipment) => (
+                    {shipments.map((shipment) => (
                       <div key={shipment.id} className="p-6 bg-secondary rounded-lg border border-border">
                         <div className={`flex flex-col gap-4 ${isRTL ? "text-right" : ""}`}>
                           <div className={`flex items-center justify-between ${isRTL ? "flex-row-reverse" : ""}`}>

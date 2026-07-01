@@ -25,7 +25,7 @@ const WhatsAppButton = () => {
       <span className={`absolute px-3 py-2 bg-card rounded-lg text-sm text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 border border-border shadow-lg hidden sm:block ${
         isRTL ? "left-full ml-3" : "right-full mr-3"
       }`}>
-        {isRTL ? "تحدث معنا" : "Chat with us"}
+        {t("whatsapp.chat")}
       </span>
       
       {/* Pulse effect */}

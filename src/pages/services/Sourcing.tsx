@@ -9,6 +9,7 @@ import Card3D from "@/components/Card3D";
 import LogoWatermark from "@/components/LogoWatermark";
 import FloatingIcon3D from "@/components/FloatingIcon3D";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Helmet } from "react-helmet-async";
 
 const Sourcing = () => {
   const { t, isRTL } = useLanguage();
@@ -39,6 +40,10 @@ const Sourcing = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("servicePages.sourcing.badge")} | Zoony Group</title>
+        <meta name="description" content={t("servicePages.sourcing.subtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

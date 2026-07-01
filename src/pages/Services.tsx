@@ -59,6 +59,10 @@ const Services = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("servicesPage.badge")} | Zoony Group</title>
+        <meta name="description" content={t("servicesPage.subtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

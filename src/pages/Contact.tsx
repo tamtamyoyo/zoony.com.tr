@@ -11,6 +11,8 @@ import ScrollReveal from "@/components/ScrollReveal";
 import Card3D from "@/components/Card3D";
 import LogoWatermark from "@/components/LogoWatermark";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/lib/supabase";
 import logoImage from "@/assets/zoony-logo.png";
 
 const Contact = () => {
@@ -18,13 +20,49 @@ const Contact = () => {
   const { t, isRTL } = useLanguage();
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", company: "", message: "" });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({ 
-      title: t("contact.success.title"), 
-      description: t("contact.success.desc") 
-    });
-    setFormData({ name: "", email: "", phone: "", company: "", message: "" });
+
+    // Client-side validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      toast({
+        title: t("contact.error.title"),
+        description: t("contact.error.invalidEmail"),
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (formData.phone && !/^[+]?[\d\s()-]{7,20}$/.test(formData.phone)) {
+      toast({
+        title: t("contact.error.title"),
+        description: t("contact.error.invalidPhone"),
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('contact_messages')
+        .insert([formData]);
+
+      if (error) throw error;
+
+      toast({ 
+        title: t("contact.success.title"), 
+        description: t("contact.success.desc") 
+      });
+      setFormData({ name: "", email: "", phone: "", company: "", message: "" });
+    } catch (err) {
+      console.error("Error sending message:", err);
+      toast({
+        title: t("contact.error.title"),
+        description: t("contact.error.sendFailed"),
+        variant: "destructive"
+      });
+    }
   };
 
   const contactInfo = [
@@ -35,6 +73,10 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("contact.title")} | Zoony Group</title>
+        <meta name="description" content={t("contact.subtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

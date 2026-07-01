@@ -28,6 +28,10 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("about.title")} | Zoony Group</title>
+        <meta name="description" content={t("about.subtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

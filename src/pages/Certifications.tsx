@@ -30,6 +30,10 @@ const Certifications = () => {
 
   return (
     <div className="min-h-screen bg-background" dir={isRTL ? "rtl" : "ltr"}>
+      <Helmet>
+        <title>{t("certificationsPage.title")} | Zoony Group</title>
+        <meta name="description" content={t("certificationsPage.subtitle")} />
+      </Helmet>
       <Header />
       <WhatsAppButton />
 

@@ -11,6 +11,8 @@ const Footer = () => {
     { name: t("nav.home"), path: "/" },
     { name: t("nav.services"), path: "/services" },
     { name: t("nav.turkeySourcing"), path: "/turkey-sourcing" },
+    { name: t("nav.news"), path: "/news" },
+    { name: t("nav.catalogs"), path: "/catalogs" },
     { name: t("nav.blog"), path: "/blog" },
     { name: t("nav.certifications"), path: "/certifications" },
     { name: t("nav.about"), path: "/about" },
@@ -23,6 +25,8 @@ const Footer = () => {
     t("services.internationalShipping.title"),
     t("services.customsClearance.title"),
     t("services.inspectionServices.title"),
+    t("servicePages.consulting.badge"),
+    t("servicePages.qualityControl.badge"),
   ];
 
   const brands = ["Digitaj", "Zoony.net", "Biznessli", "Hajatek", "Yaryt"];

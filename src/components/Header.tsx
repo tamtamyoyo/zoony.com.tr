@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Package, Search, ChevronDown, Ship, Plane, Truck, FileCheck, Warehouse, ClipboardCheck } from "lucide-react";
+import { Menu, X, Package, Search, ChevronDown, Ship, Plane, Truck, FileCheck, Warehouse, ClipboardCheck, Presentation, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,7 +27,7 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [trackingId, setTrackingId] = useState("");
   const location = useLocation();
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
 
   const mainNavLinks = [
     { name: t("nav.home"), path: "/" },
@@ -41,12 +41,21 @@ const Header = () => {
     { name: t("servicesPage.inspection.title"), path: "/services/inspection", icon: ClipboardCheck, desc: "Quality control & factory audits" },
     { name: t("servicesPage.seaFreight.title"), path: "/services/shipping", icon: Ship, desc: "Sea, air & land freight solutions" },
     { name: t("servicesPage.customs.title"), path: "/services/customs", icon: FileCheck, desc: "Documentation & compliance" },
+    { name: t("servicePages.consulting.badge"), path: "/services/consulting", icon: Presentation, desc: "Strategic Turkish market entry" },
+    { name: t("servicePages.qualityControl.badge"), path: "/services/quality-control", icon: ShieldCheck, desc: "International quality standards" },
   ];
 
   const moreLinks = [
     { name: t("nav.blog"), path: "/blog" },
+    { name: t("nav.news") || "News", path: "/news" },
+    { name: t("nav.catalogs") || "Catalogs", path: "/catalogs" },
     { name: t("nav.certifications"), path: "/certifications" },
     { name: t("nav.portal"), path: "/portal" },
+    { name: language === 'ar' ? "الأدوات" : language === 'tr' ? "Araçlar" : "Tools", path: "/tools" },
+    { name: language === 'ar' ? "الأسئلة الشائعة" : language === 'tr' ? "SSS" : "FAQ", path: "/faq" },
+    { name: language === 'ar' ? "فريقنا" : language === 'tr' ? "Ekibimiz" : "Team", path: "/team" },
+    { name: language === 'ar' ? "التسعير" : language === 'tr' ? "Fiyatlandırma" : "Pricing", path: "/pricing" },
+    { name: language === 'ar' ? "طلب عرض سعر" : language === 'tr' ? "Teklif Al" : "Get a Quote", path: "/quote-request" },
   ];
 
   useEffect(() => {
@@ -227,7 +236,7 @@ const Header = () => {
             </Dialog>
 
             <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
-              <Link to="/contact">{t("nav.getQuote")}</Link>
+              <Link to="/quote-request">{t("nav.getQuote")}</Link>
             </Button>
           </div>
 
@@ -325,7 +334,7 @@ const Header = () => {
               {t("nav.trackOrder")}
             </Button>
             <Button asChild className="w-full bg-primary hover:bg-primary/90">
-              <Link to="/contact">{t("nav.getQuote")}</Link>
+              <Link to="/quote-request">{t("nav.getQuote")}</Link>
             </Button>
           </div>
         </nav>
